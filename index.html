@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>人形机器人概念 493 只</title>
+  <style>
+    body { margin: 0; background: #f7f4ee; color: #122033; font-family: "PingFang SC", "Noto Sans SC", sans-serif; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 26px; margin: 0; }
+    p { color: #3d4d5c; font-size: 14px; line-height: 1.6; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button { border: 0; border-radius: 999px; padding: 7px 12px; background: #fff; color: #1f4e79; cursor: pointer; }
+    button.on { background: #1f4e79; color: #fff; }
+    input { width: 100%; box-sizing: border-box; border: 1px solid #d5dbe3; border-radius: 8px; padding: 8px 10px; }
+    .meta { font-size: 12px; color: #5c6b7a; }
+    .wrap { overflow-x: auto; background: #fff; border-radius: 12px; margin-top: 12px; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; }
+    th { background: #1f4e79; color: #fff; text-align: left; padding: 8px 10px; font-weight: 500; }
+    td { border-top: 1px solid #eef1f4; padding: 8px 10px; }
+    .tag { border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+    .A { background: #d1fae5; } .B { background: #fef3c7; } .C { background: #e0f2fe; } .D { background: #e5e5e5; color: #444; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>人形机器人概念 493 只</h1>
+  <p>市值是 2026-12-24 前后截面，单位亿元。A 是核心环节，B 是汽配或精密跨界，C 只是名称相关，D 没有逐只核实。不构成投资建议。</p>
+  <div class="row" id="filters"></div>
+  <input id="q" placeholder="搜代码或名称，例如 恒工精密 / 301261" />
+  <p class="meta" id="count"></p>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>档</th><th>代码</th><th>名称</th><th>总市值</th><th>环节</th><th>说明</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+const tiers = ["优先", "A", "B", "C", "D", "全部"];
+let tier = "优先";
+let rows = [];
+const q = document.getElementById("q");
+const tb = document.getElementById("tb");
+const filters = document.getElementById("filters");
+function drawFilters() {
+  filters.innerHTML = "";
+  tiers.forEach((t) => {
+    const b = document.createElement("button");
+    b.textContent = t === "优先" ? "优先看" : t === "全部" ? "全部 493" : t + " 档";
+    b.className = t === tier ? "on" : "";
+    b.onclick = () => { tier = t; drawFilters(); render(); };
+    filters.appendChild(b);
+  });
+}
+function render() {
+  const query = q.value.trim();
+  const shown = rows.filter((r) => {
+    if (tier === "优先") {
+      if (!((r.tier === "A" && r.mcap < 150) || (r.tier === "B" && r.mcap < 100))) return false;
+    } else if (tier !== "全部" && r.tier !== tier) return false;
+    if (!query) return true;
+    return String(r.code).includes(query) || r.name.includes(query) || (r.link || "").includes(query);
+  });
+  document.getElementById("count").textContent = "当前 " + shown.length + " 只";
+  tb.innerHTML = shown.map((r) => `<tr><td><span class="tag ${r.tier}">${r.tier}</span></td><td>${r.code}</td><td>${r.name}</td><td>${r.mcap}</td><td>${r.link || ""}</td><td>${r.note || ""}</td></tr>`).join("");
+}
+q.oninput = render;
+fetch("stocks.json").then((r) => r.json()).then((d) => { rows = d.all; drawFilters(); render(); });
+</script>
+</body>
+</html>
