@@ -44,7 +44,9 @@
   #menuNav.open { display: flex; }
   #menuNav a { color: #c4a574; text-decoration: none; padding: 8px 12px; }
 .tag { display:inline-block; margin-right:6px; padding:0 6px; border-radius:999px; font-size:12px; background:#c4a574; color:#12161c; }
-.tag.soft { background:transparent; color:#c4a574; box-shadow:inset 0 0 0 1px #c4a574; }
+.tag.low { background:#d4574e; color:#fff; }
+li.focus { box-shadow: inset 3px 0 0 #d4574e; }
+.low { color:#e07a72; font-weight:600; }
 .pick { color:#c4a574; font-size:14px; margin:4px 0 0; }
 </style>
 </head>
@@ -99,9 +101,10 @@ function render() {
   list.innerHTML = `<p class="where">${part.where}</p><h2>${part.label}</h2><p class="blurb">${part.blurb}</p>${subs}<ul>`
     + part.stocks.map(s => {
     const m = marks[s.code] || {};
-    const pill = m.tag ? `<span class="tag ${m.tag==="最看"?"":"soft"}">${m.tag}</span>` : "";
+    const low = Number(s.mcap) < 300;
+    const pill = (low ? `<span class="tag low">300亿下</span>` : "") + (m.tag ? `<span class="tag ${m.tag==="最看"?"":"soft"}">${m.tag}</span>` : "");
     const note = m.note ? `<p class="pick">${m.note}</p>` : "";
-    return `<li><div class="row"><strong>${pill}${s.name}</strong><span>${s.mcap}亿</span></div>${note}<p class="muted">${s.role}</p><p class="meta">${s.code} · 市盈 ${s.pe||"—"}</p></li>`;
+    return `<li class="${low?"focus":""}"><div class="row"><strong>${pill}${s.name}</strong><span class="${low?"low":""}">${s.mcap}亿</span></div>${note}<p class="muted">${s.role}</p><p class="meta">${s.code} · 市盈 ${s.pe||"—"}</p></li>`;
   }).join("")
     + `</ul><p class="note">市值单位亿元，取 2026-12-25 附近收盘。市盈是行情源动态市盈。不构成投资建议。</p>`;
   list.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { id = b.dataset.id; render(); });
