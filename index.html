@@ -2,25 +2,33 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>自选机器人部位</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; background: #12161c; color: #e7ebf0; }
-  main { display: grid; height: 100dvh; grid-template-rows: auto 1fr; }
-  @media (min-width: 800px) { main { grid-template-columns: 1fr 22rem; grid-template-rows: 1fr; } }
-  #view { position: relative; min-height: 52dvh; }
-  #view canvas { width: 100%; height: 100%; display: block; }
-  .cap { position: absolute; left: 16px; top: 16px; max-width: 18rem; pointer-events: none; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; background: #12161c; color: #e7ebf0; }
+  main { display: flex; flex-direction: column; height: 100dvh; }
+  @media (min-width: 800px) { main { display: grid; grid-template-columns: 1fr 22rem; } }
+  #view { position: relative; height: 42dvh; flex: none; }
+  @media (min-width: 800px) { #view { height: auto; min-height: 0; } }
+  #view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .hint { position: absolute; left: 12px; top: 12px; margin: 0; color: #9aa3af; font-size: 12px; pointer-events: none; }
+  .cap { display: none; }
+  @media (min-width: 800px) {
+    .hint { display: none; }
+    .cap { display: block; position: absolute; left: 16px; top: 16px; max-width: 18rem; pointer-events: none; }
+  }
   .cap p { margin: 4px 0 0; color: #9aa3af; font-size: 14px; line-height: 1.45; }
   h1 { font-size: 20px; margin: 4px 0 0; }
-  aside { border-top: 1px solid #2c343f; background: #1b2129; display: flex; flex-direction: column; min-height: 0; }
+  aside { border-top: 1px solid #2c343f; background: #1b2129; display: flex; flex-direction: column; min-height: 0; flex: 1; }
   @media (min-width: 800px) { aside { border-top: 0; border-left: 1px solid #2c343f; } }
-  .chips { display: flex; gap: 8px; overflow: auto; padding: 12px; }
-  button { font: inherit; color: inherit; background: #12161c; border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+  .chips { display: flex; gap: 8px; overflow: auto; padding: 8px 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  button { font: inherit; color: inherit; background: #12161c; border: 0; border-radius: 999px; padding: 0 12px; min-height: 44px; cursor: pointer; flex: none; }
   button.on { background: #c4a574; color: #12161c; }
-  .list { overflow: auto; padding: 0 16px 24px; }
+  .list { overflow: auto; padding: 0 16px max(20px, env(safe-area-inset-bottom)); flex: 1; overscroll-behavior: contain; }
   .where { color: #9aa3af; font-size: 12px; margin: 0; }
   .blurb { color: #9aa3af; font-size: 14px; line-height: 1.5; }
   li { list-style: none; border: 1px solid #2c343f; background: #12161c; border-radius: 12px; padding: 12px; margin: 0 0 8px; }
@@ -34,6 +42,7 @@
 <body>
 <main>
   <section id="view">
+    <p class="hint">拖动旋转，点关节</p>
     <div class="cap">
       <p>参考外形，不是官方模型</p>
       <h1>白壳黑头的人形，对着你的自选</h1>
@@ -49,7 +58,7 @@
 import * as THREE from "https://esm.sh/three@0.170.0";
 const parts = [{"id": "body", "label": "整机", "where": "机器人本体", "blurb": "这些是机器人公司，或者市场把它们当成整机。零件不在这里。", "parent": null, "stocks": [{"code": "603955", "name": "灵动股份", "role": "宠物为主。子公司做羽毛球机器人", "mcap": "49.25", "pe": "-31.73"}, {"code": "002527", "name": "新时达", "role": "工业机器人、运动控制和电梯伺服", "mcap": "70.95", "pe": "-177.61"}, {"code": "002931", "name": "锋龙股份", "role": "园林机械主业，市场把它当成追觅相关的壳", "mcap": "104.25", "pe": "529.31"}, {"code": "688585", "name": "上纬新材", "role": "复合材料主业。智元机器人借这家上市", "mcap": "610.17", "pe": "-138.22"}, {"code": "688836", "name": "宇树科技", "role": "宇树本体，四足和人形，关节大多自研", "mcap": "2790.80", "pe": "497.88"}]}, {"id": "hand", "label": "灵巧手", "where": "双手", "blurb": "手上同时有电机、小齿轮、皮肤和可能的绳。点下面的细项。", "parent": null, "stocks": [{"code": "603028", "name": "赛福天", "role": "钢丝绳，靠近腱绳，不是手的总成", "mcap": "17.52", "pe": "-13.83"}, {"code": "920593", "name": "鼎智科技", "role": "空心杯和直线模组", "mcap": "34.91", "pe": "94.81"}, {"code": "001306", "name": "夏厦精密", "role": "小模数齿轮", "mcap": "39.39", "pe": "-34.53"}, {"code": "002801", "name": "微光股份", "role": "微特电机，机器人占比不高", "mcap": "60.55", "pe": "17.60"}, {"code": "301368", "name": "丰立智能", "role": "微型行星减速", "mcap": "67.09", "pe": "-113.42"}, {"code": "300307", "name": "慈星股份", "role": "织物电子皮肤", "mcap": "68.21", "pe": "36.71"}, {"code": "002892", "name": "科力尔", "role": "微特电机", "mcap": "74.55", "pe": "-258.72"}, {"code": "688698", "name": "伟创电气", "role": "空心杯和无框电机", "mcap": "103.86", "pe": "48.76"}, {"code": "300007", "name": "汉威科技", "role": "柔性触觉", "mcap": "122.40", "pe": "76.30"}, {"code": "301413", "name": "安培龙", "role": "压力和六维力", "mcap": "138.08", "pe": "503.39"}, {"code": "605488", "name": "福莱新材", "role": "功能膜，电子皮肤材料", "mcap": "142.02", "pe": "206.51"}, {"code": "603997", "name": "继峰股份", "role": "汽车座椅。曾和灵巧手公司有合作传闻，主业仍是座椅", "mcap": "144.27", "pe": "20.64"}, {"code": "603662", "name": "柯力传感", "role": "六维力传感器", "mcap": "183.30", "pe": "57.38"}, {"code": "301529", "name": "福赛科技", "role": "汽车饰件。二级市场当灵巧手交易", "mcap": "231.18", "pe": "185.42"}, {"code": "603728", "name": "鸣志电器", "role": "空心杯电机", "mcap": "271.06", "pe": "243.13"}, {"code": "003021", "name": "兆威机电", "role": "微型齿轮箱，往灵巧手模组延伸", "mcap": "287.73", "pe": "147.06"}, {"code": "603179", "name": "新泉股份", "role": "汽车内饰。有观点把它放进执行器，订单还需自己核对", "mcap": "370.37", "pe": "44.59"}]}, {"id": "hand-motor", "label": "指尖电机", "where": "手指里", "blurb": "空心杯，转得快、个头小。和大腿上的大力矩电机不是一件东西。", "parent": "hand", "stocks": [{"code": "920593", "name": "鼎智科技", "role": "空心杯和直线模组", "mcap": "34.91", "pe": "94.81"}, {"code": "002801", "name": "微光股份", "role": "微特电机，机器人占比不高", "mcap": "60.55", "pe": "17.60"}, {"code": "002892", "name": "科力尔", "role": "微特电机", "mcap": "74.55", "pe": "-258.72"}, {"code": "688698", "name": "伟创电气", "role": "空心杯和无框电机", "mcap": "103.86", "pe": "48.76"}, {"code": "603728", "name": "鸣志电器", "role": "空心杯电机", "mcap": "271.06", "pe": "243.13"}]}, {"id": "hand-drive", "label": "手指传动", "where": "指节", "blurb": "微型齿轮箱。手要轻，不能塞一个大减速器。", "parent": "hand", "stocks": [{"code": "003021", "name": "兆威机电", "role": "微型齿轮箱，往灵巧手模组延伸", "mcap": "287.73", "pe": "147.06"}]}, {"id": "hand-screw", "label": "手指丝杠", "where": "指节", "blurb": "有的方案用微型丝杠把转动变成弯曲。", "parent": "hand", "stocks": [{"code": "300946", "name": "恒而达", "role": "丝杠样品，也卖加工设备", "mcap": "74.88", "pe": "253.11"}, {"code": "300580", "name": "贝斯特", "role": "高精度丝杠，手指和四肢都可能用到", "mcap": "97.75", "pe": "37.08"}, {"code": "300100", "name": "双林股份", "role": "反向式滚柱丝杠", "mcap": "163.39", "pe": "75.04"}, {"code": "603667", "name": "五洲新春", "role": "行星滚柱丝杠", "mcap": "238.05", "pe": "24.40"}, {"code": "603009", "name": "北特科技", "role": "丝杠方向的汽车件公司", "mcap": "274.69", "pe": "211.38"}]}, {"id": "skin", "label": "触觉", "where": "指腹", "blurb": "让手知道抓住没有。多数还在样品。", "parent": "hand", "stocks": [{"code": "300307", "name": "慈星股份", "role": "织物电子皮肤", "mcap": "68.21", "pe": "36.71"}, {"code": "300007", "name": "汉威科技", "role": "柔性触觉", "mcap": "122.40", "pe": "76.30"}, {"code": "605488", "name": "福莱新材", "role": "功能膜，电子皮肤材料", "mcap": "142.02", "pe": "206.51"}]}, {"id": "screw", "label": "丝杠", "where": "小臂和小腿", "blurb": "直线关节的芯。加工丝杠的磨床也放在这里。", "parent": null, "stocks": [{"code": "300885", "name": "海昌新材", "role": "滑动轴承、自润滑材料", "mcap": "41.64", "pe": "56.34"}, {"code": "300421", "name": "力星股份", "role": "钢球，轴承和丝杠都用", "mcap": "49.43", "pe": "134.47"}, {"code": "002520", "name": "日发精机", "role": "螺纹磨床", "mcap": "54.09", "pe": "45.81"}, {"code": "300695", "name": "兆丰股份", "role": "轮毂轴承，丝杠还在小批量", "mcap": "66.99", "pe": "88.18"}, {"code": "300984", "name": "金沃股份", "role": "轴承套圈", "mcap": "72.36", "pe": "133.01"}, {"code": "300946", "name": "恒而达", "role": "丝杠样品，也卖加工设备", "mcap": "74.88", "pe": "253.11"}, {"code": "300580", "name": "贝斯特", "role": "高精度丝杠，手指和四肢都可能用到", "mcap": "97.75", "pe": "37.08"}, {"code": "603040", "name": "新坐标", "role": "液压挺柱和滚珠，精密滚动件", "mcap": "98.28", "pe": "42.65"}, {"code": "002708", "name": "光洋股份", "role": "滚针轴承", "mcap": "157.39", "pe": "164.52"}, {"code": "300100", "name": "双林股份", "role": "反向式滚柱丝杠", "mcap": "163.39", "pe": "75.04"}, {"code": "603667", "name": "五洲新春", "role": "行星滚柱丝杠", "mcap": "238.05", "pe": "24.40"}, {"code": "603009", "name": "北特科技", "role": "丝杠方向的汽车件公司", "mcap": "274.69", "pe": "211.38"}, {"code": "000559", "name": "万向钱潮", "role": "万向节和轴承", "mcap": "387.50", "pe": "37.04"}, {"code": "601100", "name": "恒立液压", "role": "液压主业，同时做行星滚柱丝杠", "mcap": "1531.22", "pe": "54.67"}]}, {"id": "reducer", "label": "减速器", "where": "肩、髋、膝", "blurb": "轻的用谐波，重的用RV。轴承厂是给减速器供零件，或者自己在做谐波。", "parent": null, "stocks": [{"code": "001306", "name": "夏厦精密", "role": "小模数齿轮", "mcap": "39.39", "pe": "-34.53"}, {"code": "603370", "name": "华新精科", "role": "精密齿轮、冲压件", "mcap": "54.64", "pe": "43.32"}, {"code": "301368", "name": "丰立智能", "role": "微型行星减速", "mcap": "67.09", "pe": "-113.42"}, {"code": "301261", "name": "恒工精密", "role": "刚轮等结构件，机器人已经有收入", "mcap": "91.47", "pe": "63.28"}, {"code": "002896", "name": "中大力德", "role": "行星减速和谐波", "mcap": "120.39", "pe": "209.72"}, {"code": "002164", "name": "宁波东力", "role": "通用减速机", "mcap": "128.57", "pe": "58.72"}, {"code": "000837", "name": "秦川机床", "role": "RV减速器，也做磨床", "mcap": "135.98", "pe": "182.08"}, {"code": "300503", "name": "昊志机电", "role": "谐波和关节模组", "mcap": "185.79", "pe": "49.99"}, {"code": "301550", "name": "斯菱智驱", "role": "轴承。市场按谐波交易，市值已经很高", "mcap": "460.30", "pe": "312.20"}, {"code": "002472", "name": "双环传动", "role": "RV减速器", "mcap": "480.25", "pe": "37.43"}, {"code": "688017", "name": "绿的谐波", "role": "谐波减速器", "mcap": "595.64", "pe": "389.87"}]}, {"id": "motor", "label": "关节电机", "where": "大臂、大腿", "blurb": "无框电机加伺服。总成厂会把电机和丝杠装成一条胳膊卖。", "parent": null, "stocks": [{"code": "920220", "name": "朗信电气", "role": "关节电机", "mcap": "35.64", "pe": "34.30"}, {"code": "002664", "name": "信质集团", "role": "电机铁芯", "mcap": "54.09", "pe": "98.57"}, {"code": "301525", "name": "儒竞科技", "role": "电机驱动，主业在暖通", "mcap": "57.28", "pe": "119.61"}, {"code": "688827", "name": "钶锐锶", "role": "磁性材料，给电机用，不是电机厂", "mcap": "58.88", "pe": "57.86"}, {"code": "300508", "name": "维宏股份", "role": "机床数控系统", "mcap": "70.45", "pe": "287.58"}, {"code": "688698", "name": "伟创电气", "role": "空心杯和无框电机", "mcap": "103.86", "pe": "48.76"}, {"code": "688160", "name": "步科股份", "role": "无框电机", "mcap": "103.91", "pe": "105.50"}, {"code": "300503", "name": "昊志机电", "role": "谐波和关节模组", "mcap": "185.79", "pe": "49.99"}, {"code": "002979", "name": "雷赛智能", "role": "伺服和关节模组", "mcap": "192.87", "pe": "52.93"}, {"code": "688279", "name": "峰岹科技", "role": "电机驱动芯片", "mcap": "246.57", "pe": "73.52"}, {"code": "600580", "name": "卧龙电驱", "role": "无框力矩电机，和宇树的电机关系被反复提到", "mcap": "358.19", "pe": "48.10"}, {"code": "603179", "name": "新泉股份", "role": "汽车内饰。有观点把它放进执行器，订单还需自己核对", "mcap": "370.37", "pe": "44.59"}, {"code": "601689", "name": "拓普集团", "role": "线性执行器总成", "mcap": "885.25", "pe": "35.77"}, {"code": "300124", "name": "汇川技术", "role": "伺服系统", "mcap": "1618.61", "pe": "31.16"}]}, {"id": "sensor", "label": "力传感器", "where": "手腕和脚踝", "blurb": "六维力告诉控制器用了多大力。和皮肤不是一层。", "parent": null, "stocks": [{"code": "920491", "name": "奥迪威", "role": "超声波传感", "mcap": "29.75", "pe": "41.19"}, {"code": "300354", "name": "东华测试", "role": "力学测试", "mcap": "44.47", "pe": "49.41"}, {"code": "603286", "name": "日盈电子", "role": "汽车电子里的传感，机器人占比低", "mcap": "64.84", "pe": "-198.30"}, {"code": "301413", "name": "安培龙", "role": "压力和六维力", "mcap": "138.08", "pe": "503.39"}, {"code": "603662", "name": "柯力传感", "role": "六维力传感器", "mcap": "183.30", "pe": "57.38"}, {"code": "600699", "name": "均胜电子", "role": "汽车电子。机器人不是主业", "mcap": "301.31", "pe": "25.68"}]}, {"id": "vision", "label": "视觉", "where": "头", "blurb": "看东西、躲东西。", "parent": null, "stocks": [{"code": "605118", "name": "力鼎光电", "role": "光学镜头，可以给机器视觉用", "mcap": "104.12", "pe": "34.93"}, {"code": "688322", "name": "奥比中光", "role": "3D相机", "mcap": "434.71", "pe": "463.67"}]}, {"id": "thermal", "label": "散热", "where": "胸口和关节", "blurb": "电机发热。这些公司把汽车散热的经验搬过来，机器人收入通常还很小。", "parent": null, "stocks": [{"code": "300217", "name": "东方电热", "role": "电加热", "mcap": "56.61", "pe": "135.93"}, {"code": "301489", "name": "思泉新材", "role": "导热材料", "mcap": "64.10", "pe": "87.76"}, {"code": "301626", "name": "苏州天脉", "role": "热管和均热板", "mcap": "216.81", "pe": "127.41"}, {"code": "002126", "name": "银轮股份", "role": "车用换热器", "mcap": "233.62", "pe": "25.29"}]}, {"id": "structure", "label": "结构件", "where": "外壳和骨架", "blurb": "轻、能压铸、能批量。镁铝是为了减重。", "parent": null, "stocks": [{"code": "301119", "name": "正强股份", "role": "传动轴锻件", "mcap": "43.85", "pe": "46.07"}, {"code": "688386", "name": "泛亚微透", "role": "薄膜材料", "mcap": "48.40", "pe": "81.02"}, {"code": "301398", "name": "星源卓镁", "role": "镁合金壳体", "mcap": "52.36", "pe": "-69.31"}, {"code": "605133", "name": "嵘泰股份", "role": "铝合金压铸", "mcap": "73.80", "pe": "44.77"}, {"code": "300258", "name": "精锻科技", "role": "汽车锻件", "mcap": "74.54", "pe": "-666.39"}, {"code": "603418", "name": "友升股份", "role": "铝合金压铸", "mcap": "77.46", "pe": "15.59"}, {"code": "301000", "name": "肇民科技", "role": "精密注塑", "mcap": "77.61", "pe": "63.28"}, {"code": "301261", "name": "恒工精密", "role": "刚轮等结构件，机器人已经有收入", "mcap": "91.47", "pe": "63.28"}, {"code": "301196", "name": "唯科科技", "role": "精密模具", "mcap": "93.57", "pe": "33.42"}, {"code": "603305", "name": "旭升集团", "role": "铝合金压铸", "mcap": "151.40", "pe": "39.86"}, {"code": "603626", "name": "科森科技", "role": "精密金属件", "mcap": "164.41", "pe": "-305.19"}, {"code": "600933", "name": "爱柯迪", "role": "铝合金压铸", "mcap": "184.16", "pe": "18.76"}, {"code": "000700", "name": "模塑科技", "role": "汽车塑料件", "mcap": "197.92", "pe": "34.56"}, {"code": "300953", "name": "震裕科技", "role": "模具和结构件", "mcap": "276.43", "pe": "35.80"}, {"code": "300115", "name": "长盈精密", "role": "精密结构件、连接器", "mcap": "360.49", "pe": "568.26"}, {"code": "002850", "name": "科达利", "role": "结构件，另有谐波合作", "mcap": "462.82", "pe": "21.98"}, {"code": "300433", "name": "蓝思科技", "role": "玻璃盖板和结构件", "mcap": "1284.85", "pe": "49.52"}]}, {"id": "equipment", "label": "加工设备", "where": "工厂里", "blurb": "卖机床和产线的，零件做不出来就没有机器人。", "parent": null, "stocks": [{"code": "300836", "name": "佰奥智能", "role": "组装装备", "mcap": "34.49", "pe": "36.07"}, {"code": "688648", "name": "中邮科技", "role": "物流自动化", "mcap": "39.37", "pe": "-41.96"}, {"code": "002520", "name": "日发精机", "role": "螺纹磨床", "mcap": "54.09", "pe": "45.81"}, {"code": "603901", "name": "永创智能", "role": "包装机械", "mcap": "58.76", "pe": "25.34"}, {"code": "002009", "name": "天奇股份", "role": "汽车产线", "mcap": "65.12", "pe": "149.42"}, {"code": "300809", "name": "华辰装备", "role": "精密磨床", "mcap": "67.19", "pe": "46.30"}, {"code": "688556", "name": "高测股份", "role": "光伏切片设备，和人形关系远", "mcap": "67.29", "pe": "-12.98"}, {"code": "300508", "name": "维宏股份", "role": "机床数控系统", "mcap": "70.45", "pe": "287.58"}, {"code": "300946", "name": "恒而达", "role": "丝杠样品，也卖加工设备", "mcap": "74.88", "pe": "253.11"}, {"code": "300461", "name": "田中精机", "role": "绕线机", "mcap": "88.08", "pe": "626.53"}, {"code": "688577", "name": "浙海德曼", "role": "数控车床", "mcap": "88.80", "pe": "99.65"}, {"code": "300488", "name": "恒锋工具", "role": "刀具", "mcap": "92.84", "pe": "41.71"}, {"code": "300415", "name": "伊之密", "role": "压铸机", "mcap": "94.27", "pe": "15.47"}, {"code": "000837", "name": "秦川机床", "role": "RV减速器，也做磨床", "mcap": "135.98", "pe": "182.08"}, {"code": "300083", "name": "创世纪", "role": "数控加工中心", "mcap": "183.31", "pe": "49.34"}, {"code": "688097", "name": "博众精工", "role": "自动化装配线", "mcap": "233.24", "pe": "30.99"}]}, {"id": "loose", "label": "只是沾边", "where": "不在这台机器人上", "blurb": "在你的自选里，但主业是别的。点开是为了把它们从零件里剔除。", "parent": null, "stocks": [{"code": "300275", "name": "梅安森", "role": "煤矿安全监控", "mcap": "24.98", "pe": "61.08"}, {"code": "603045", "name": "福达合金", "role": "电触头材料", "mcap": "34.80", "pe": "9.54"}, {"code": "603278", "name": "大业股份", "role": "胎圈钢丝", "mcap": "35.92", "pe": "-23.47"}, {"code": "603683", "name": "晶华新材", "role": "胶带", "mcap": "38.64", "pe": "39.25"}, {"code": "301575", "name": "艾芬达", "role": "家用散热器，不是关节散热", "mcap": "40.34", "pe": "36.96"}, {"code": "300952", "name": "恒辉安防", "role": "安全手套，不是电子皮肤", "mcap": "50.53", "pe": "72.06"}, {"code": "300918", "name": "南山智尚", "role": "毛纺服装", "mcap": "50.77", "pe": "46.42"}, {"code": "603051", "name": "鹿山新材", "role": "胶膜", "mcap": "51.65", "pe": "-224.82"}, {"code": "688787", "name": "海天瑞声", "role": "语音数据，不是视觉硬件", "mcap": "58.39", "pe": "286.26"}, {"code": "605288", "name": "凯迪股份", "role": "汽车电子水泵", "mcap": "59.13", "pe": "-5357.69"}, {"code": "301248", "name": "杰创智能", "role": "安防信息化", "mcap": "59.61", "pe": "177.30"}, {"code": "301313", "name": "凡拓数创", "role": "数字展示", "mcap": "61.68", "pe": "-38.08"}, {"code": "300825", "name": "阿尔特", "role": "汽车设计外包", "mcap": "65.23", "pe": "-103.10"}, {"code": "603319", "name": "美湖股份", "role": "机油泵", "mcap": "65.46", "pe": "136.30"}, {"code": "003033", "name": "征和工业", "role": "链条", "mcap": "67.93", "pe": "46.05"}, {"code": "603926", "name": "铁流股份", "role": "商用车离合器", "mcap": "71.39", "pe": "75.48"}, {"code": "603166", "name": "福达股份", "role": "发动机曲轴", "mcap": "78.23", "pe": "24.10"}, {"code": "603013", "name": "亚普股份", "role": "汽车油箱", "mcap": "83.20", "pe": "15.17"}, {"code": "002062", "name": "宏润建设", "role": "建筑施工", "mcap": "86.73", "pe": "39.55"}, {"code": "603608", "name": "天创股份", "role": "鞋和时尚，不是丝杠设备", "mcap": "96.06", "pe": "267.11"}, {"code": "300473", "name": "德尔股份", "role": "汽车减振和气泵，电机故事弱", "mcap": "97.78", "pe": "54.22"}, {"code": "002838", "name": "道恩股份", "role": "改性塑料", "mcap": "102.86", "pe": "26.00"}, {"code": "301252", "name": "同星科技", "role": "汽车电子测试", "mcap": "104.74", "pe": "96.38"}, {"code": "688535", "name": "华海诚科", "role": "半导体封装材料", "mcap": "119.03", "pe": "144.28"}, {"code": "002969", "name": "嘉美包装", "role": "包装", "mcap": "122.48", "pe": "99.25"}, {"code": "301225", "name": "恒勃股份", "role": "滤清器", "mcap": "128.04", "pe": "115.72"}, {"code": "688507", "name": "索辰科技", "role": "仿真软件", "mcap": "130.63", "pe": "1065.29"}, {"code": "301363", "name": "美好医疗", "role": "医用耗材", "mcap": "132.21", "pe": "42.85"}, {"code": "000026", "name": "飞亚达", "role": "手表，精密制造但不是机器人", "mcap": "133.46", "pe": "155.44"}, {"code": "603341", "name": "龙旗科技", "role": "手机代工", "mcap": "157.18", "pe": "31.33"}, {"code": "300969", "name": "恒帅股份", "role": "汽车微电机，偏清洗系统", "mcap": "159.49", "pe": "103.05"}, {"code": "002265", "name": "建设工业", "role": "特种机械，不是人形供应链", "mcap": "187.81", "pe": "57.08"}, {"code": "603730", "name": "岱美股份", "role": "汽车顶棚", "mcap": "209.06", "pe": "25.02"}, {"code": "603337", "name": "杰克科技", "role": "工业缝纫机", "mcap": "213.61", "pe": "28.49"}, {"code": "603119", "name": "浙江荣泰", "role": "云母绝缘，不是减速器", "mcap": "344.71", "pe": "107.68"}, {"code": "603298", "name": "杭叉集团", "role": "叉车，移动搬运，不是人形零件", "mcap": "365.18", "pe": "16.39"}]}];
 const top = parts.filter(p => !p.parent);
-let id = "hand";
+let id = "body";
 const chips = document.getElementById("chips");
 const list = document.getElementById("list");
 function childOfHand() { return parts.filter(p => p.parent === "hand"); }
@@ -78,100 +87,182 @@ render();
 const host = document.getElementById("view");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#10141a");
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-camera.position.set(2.2, 1.05, 4.6);
-camera.lookAt(0, 0.25, 0);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
+camera.position.set(1.55, 1.15, 3.15);
+camera.lookAt(0, 0.95, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.domElement.style.display = "block";
+renderer.domElement.style.width = "100%";
+renderer.domElement.style.height = "100%";
+renderer.domElement.style.touchAction = "none";
 host.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight("#c9d4e4", 0.45));
-const key = new THREE.DirectionalLight("#fff8ee", 2.1);
-key.position.set(2.4, 4.2, 3.2);
+scene.add(new THREE.HemisphereLight("#f3f6fb", "#1a2030", 0.85));
+const key = new THREE.DirectionalLight("#fff6ea", 1.7);
+key.position.set(2.2, 4.5, 3);
 scene.add(key);
-const shell = new THREE.MeshStandardMaterial({ color: "#f2f4f7", metalness: 0.25, roughness: 0.32 });
-const joint = new THREE.MeshStandardMaterial({ color: "#1a1e24", metalness: 0.55, roughness: 0.35 });
-const visorMat = new THREE.MeshStandardMaterial({ color: "#d7e7f5", emissive: "#8fb4d4", emissiveIntensity: 0.45 });
-const hot = new THREE.MeshStandardMaterial({ color: "#c4a574", emissive: "#3a2a12", emissiveIntensity: 0.4 });
+const fill = new THREE.DirectionalLight("#8eacc8", 0.45);
+fill.position.set(-3, 2, -2);
+scene.add(fill);
+const shell = new THREE.MeshStandardMaterial({ color: "#f3f5f7", metalness: 0.12, roughness: 0.38 });
+const joint = new THREE.MeshStandardMaterial({ color: "#16191e", metalness: 0.62, roughness: 0.28 });
+const visorMat = new THREE.MeshStandardMaterial({ color: "#d5e6f4", emissive: "#9ec0dc", emissiveIntensity: 0.55, roughness: 0.2 });
+const hot = new THREE.MeshStandardMaterial({ color: "#c4a574", emissive: "#5a3d16", emissiveIntensity: 0.35, metalness: 0.2, roughness: 0.4 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1.15, 40), new THREE.MeshStandardMaterial({ color: "#1a212b", roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
 const bot = new THREE.Group();
 scene.add(bot);
 const meshes = [];
-function add(geo, mat, hit, x, y, z, parent = bot) {
-  const m = new THREE.Mesh(geo, mat);
+function put(g, mat, hit, parent, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(g, mat);
   m.position.set(x, y, z);
-  m.userData.hit = hit; m.userData.base = mat;
-  parent.add(m); meshes.push(m); return m;
+  m.userData.hit = hit;
+  m.userData.base = mat;
+  parent.add(m);
+  meshes.push(m);
+  return m;
 }
-const cap = (r, len) => new THREE.CapsuleGeometry(r, len, 6, 16);
-const head = add(new THREE.SphereGeometry(0.2, 32, 24), joint, "vision", 0, 1.28, 0);
-head.scale.set(0.92, 1.08, 0.98);
-const visor = add(new THREE.TorusGeometry(0.115, 0.012, 8, 32), visorMat, "vision", 0, 1.3, 0.12);
-visor.rotation.x = Math.PI / 2;
-add(cap(0.1, 0.08), joint, "structure", 0, 1.02, 0);
-add(cap(0.28, 0.42), shell, "structure", 0, 0.52, 0);
-add(new THREE.BoxGeometry(0.22, 0.16, 0.04), joint, "thermal", 0, 0.72, 0.26);
-add(cap(0.16, 0.08), joint, "structure", 0, 0.08, 0);
-function arm(side) {
-  add(new THREE.SphereGeometry(0.09, 20, 16), joint, "reducer", side * 0.4, 0.86, 0);
-  const upper = add(cap(0.055, 0.28), shell, "motor", side * 0.52, 0.62, 0);
-  upper.rotation.z = side * 0.18;
-  add(new THREE.SphereGeometry(0.07, 18, 14), joint, "reducer", side * 0.6, 0.4, 0.02);
-  add(cap(0.048, 0.22), shell, "structure", side * 0.64, 0.22, 0.04);
-  const act = add(new THREE.CylinderGeometry(0.028, 0.028, 0.2, 16), joint, "screw", side * 0.7, 0.24, 0.1);
-  act.rotation.z = side * 0.4;
+const gJoint = new THREE.SphereGeometry(1, 18, 14);
+const gElbow = new THREE.SphereGeometry(1, 14, 12);
+const gCap = new THREE.CapsuleGeometry(1, 1, 4, 12);
+const gAct = new THREE.CylinderGeometry(1, 1, 1, 12);
+const gPalm = new THREE.BoxGeometry(1, 1, 1);
+const gVisor = new THREE.TorusGeometry(1, 0.11, 8, 28);
+const gTorso = new THREE.LatheGeometry([
+  new THREE.Vector2(0.1, 0), new THREE.Vector2(0.125, 0.08), new THREE.Vector2(0.11, 0.18),
+  new THREE.Vector2(0.15, 0.3), new THREE.Vector2(0.155, 0.4), new THREE.Vector2(0.12, 0.48), new THREE.Vector2(0.06, 0.54)
+], 24);
+put(gTorso, shell, "structure", bot, 0, 0.9, 0);
+put(gAct, joint, "structure", bot, 0, 1.5, 0).scale.set(0.045, 0.1, 0.045);
+put(gPalm, joint, "thermal", bot, 0, 1.32, 0.16).scale.set(0.16, 0.1, 0.03);
+const helmet = put(gJoint, joint, "vision", bot, 0, 1.62, 0.01);
+helmet.scale.set(0.115, 0.13, 0.12);
+const visor = put(gVisor, visorMat, "vision", bot, 0, 1.63, 0.09);
+visor.scale.set(0.072, 0.072, 0.072);
+visor.rotation.x = Math.PI / 2.15;
+const pivots = [];
+function limb(side) {
+  const shoulder = new THREE.Group();
+  shoulder.position.set(side * 0.2, 1.38, 0);
+  bot.add(shoulder);
+  put(gJoint, joint, "reducer", shoulder).scale.setScalar(0.06);
+  const upper = new THREE.Group();
+  upper.rotation.z = side * 0.48;
+  upper.rotation.x = 0.2;
+  shoulder.add(upper);
+  pivots.push(upper);
+  put(gCap, shell, "motor", upper, 0, -0.16, 0).scale.set(0.048, 0.14, 0.048);
+  const elbow = new THREE.Group();
+  elbow.position.y = -0.32;
+  elbow.rotation.x = -0.35;
+  upper.add(elbow);
+  pivots.push(elbow);
+  put(gElbow, joint, "reducer", elbow).scale.setScalar(0.046);
+  put(gCap, shell, "structure", elbow, 0, -0.15, 0).scale.set(0.04, 0.13, 0.04);
+  put(gAct, joint, "screw", elbow, 0, -0.14, 0.045).scale.set(0.014, 0.2, 0.014);
   const hand = new THREE.Group();
-  hand.position.set(side * 0.66, 0.02, 0.08);
-  bot.add(hand);
-  add(new THREE.BoxGeometry(0.12, 0.14, 0.045), shell, "hand", 0, 0, 0, hand);
-  const thumb = add(cap(0.016, 0.07), joint, "hand", side * -0.055, -0.02, 0.02, hand);
-  thumb.rotation.z = side * 0.6;
+  hand.position.set(0, -0.3, 0);
+  elbow.add(hand);
+  put(gPalm, shell, "hand", hand, 0, -0.03, 0).scale.set(0.082, 0.055, 0.026);
   for (let i = 0; i < 4; i++) {
-    const f = add(cap(0.012, 0.09), joint, "hand", -0.04 + i * 0.028, 0.11, 0.01, hand);
-    f.rotation.x = -0.15;
+    const root = new THREE.Group();
+    root.position.set(-0.028 + i * 0.018, -0.055, 0.004);
+    root.rotation.x = 0.18 + i * 0.03;
+    hand.add(root);
+    put(gCap, shell, "hand", root, 0, -0.02, 0).scale.set(0.0085, 0.018, 0.0085);
+    put(gElbow, joint, "hand", root, 0, -0.038, 0).scale.setScalar(0.009);
+    const tipG = new THREE.Group();
+    tipG.position.y = -0.038;
+    tipG.rotation.x = 0.4;
+    root.add(tipG);
+    put(gCap, shell, "hand", tipG, 0, -0.016, 0).scale.set(0.0075, 0.015, 0.0075);
   }
+  const thumb = new THREE.Group();
+  thumb.position.set(side * -0.04, -0.012, 0.012);
+  thumb.rotation.z = side * 1.05;
+  thumb.rotation.x = 0.45;
+  hand.add(thumb);
+  put(gCap, shell, "hand", thumb, 0, -0.018, 0).scale.set(0.01, 0.016, 0.01);
+  const t2 = put(gCap, shell, "hand", thumb, 0, -0.038, 0);
+  t2.scale.set(0.008, 0.014, 0.008);
+  t2.rotation.x = 0.35;
 }
-arm(-1); arm(1);
+limb(-1); limb(1);
 function leg(side) {
-  add(new THREE.SphereGeometry(0.1, 20, 16), joint, "reducer", side * 0.16, 0.02, 0);
-  add(cap(0.08, 0.28), shell, "reducer", side * 0.17, -0.28, 0);
-  add(new THREE.SphereGeometry(0.075, 18, 14), joint, "reducer", side * 0.17, -0.52, 0.02);
-  add(cap(0.06, 0.3), shell, "screw", side * 0.17, -0.82, 0.02);
-  const act = add(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 12), joint, "screw", side * 0.24, -0.8, 0.08);
-  act.rotation.x = 0.15;
-  add(new THREE.BoxGeometry(0.12, 0.06, 0.2), joint, "structure", side * 0.17, -1.12, 0.04);
+  const hip = new THREE.Group();
+  hip.position.set(side * 0.1, 0.92, 0);
+  bot.add(hip);
+  put(gJoint, joint, "reducer", hip).scale.setScalar(0.062);
+  put(gCap, shell, "reducer", hip, 0, -0.16, 0).scale.set(0.062, 0.15, 0.062);
+  const knee = new THREE.Group();
+  knee.position.y = -0.34;
+  hip.add(knee);
+  pivots.push(knee);
+  put(gElbow, joint, "reducer", knee).scale.setScalar(0.05);
+  put(gCap, shell, "screw", knee, 0, -0.17, 0).scale.set(0.046, 0.16, 0.046);
+  put(gAct, joint, "screw", knee, side * 0.04, -0.16, 0.035).scale.set(0.012, 0.2, 0.012);
+  put(gPalm, joint, "structure", knee, 0, -0.36, 0.04).scale.set(0.08, 0.035, 0.15);
 }
 leg(-1); leg(1);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 48), new THREE.MeshStandardMaterial({ color: "#1a212b" }));
-floor.rotation.x = -Math.PI / 2; floor.position.y = -1.48; scene.add(floor);
 function lit(cur, hit) {
   if (hit === cur) return true;
   if ((cur === "hand" || cur === "skin" || String(cur).startsWith("hand-")) && hit === "hand") return true;
   return false;
 }
+let shown = "";
+function paint() {
+  shown = id;
+  for (const m of meshes) m.material = lit(id, m.userData.hit) ? hot : m.userData.base;
+}
+paint();
 const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-let drag = false, moved = false, px = 0, yaw = 0.45;
+let drag = false, moved = false, px = 0, yaw = 0.55;
 renderer.domElement.addEventListener("pointerdown", (ev) => { drag = true; moved = false; px = ev.clientX; });
-window.addEventListener("pointermove", (ev) => { if (!drag) return; const dx = ev.clientX - px; if (Math.abs(dx) > 4) moved = true; yaw += dx * 0.008; px = ev.clientX; });
-window.addEventListener("pointerup", () => { drag = false; });
-renderer.domElement.addEventListener("pointerup", (ev) => {
-  if (moved) return;
+window.addEventListener("pointermove", (ev) => {
+  if (!drag) return;
+  const dx = ev.clientX - px;
+  if (Math.abs(dx) > 3) moved = true;
+  yaw += dx * 0.007;
+  px = ev.clientX;
+});
+function up(ev) {
+  drag = false;
+  if (moved || ev.target !== renderer.domElement) return;
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
   ray.setFromCamera(pointer, camera);
   const hit = ray.intersectObjects(meshes, false)[0];
-  if (hit) { id = hit.object.userData.hit; render(); }
-});
+  if (hit && hit.object.userData.hit) { id = hit.object.userData.hit; render(); paint(); }
+}
+window.addEventListener("pointerup", up);
 function resize() {
   const w = host.clientWidth || 320, h = host.clientHeight || 480;
-  camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+  const portrait = h > w;
+  camera.aspect = w / Math.max(h, 1);
+  camera.position.set(portrait ? 0.15 : 1.55, portrait ? 0.95 : 1.15, portrait ? 4.2 : 3.15);
+  camera.lookAt(0, 0.92, 0);
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, portrait ? 1.25 : 1.5));
+  renderer.setSize(w, h, false);
 }
-new ResizeObserver(resize).observe(host); resize();
+new ResizeObserver(resize).observe(host);
+resize();
 function loop(t) {
   requestAnimationFrame(loop);
-  bot.rotation.y = yaw + Math.sin(t * 0.0003) * 0.05;
-  const cur = id;
-  for (const m of meshes) m.material = lit(cur, m.userData.hit) ? hot : m.userData.base;
+  const s = t * 0.001;
+  pivots[0].rotation.z = -0.48;
+  pivots[0].rotation.x = 0.2 + Math.sin(s * 0.7) * 0.015;
+  pivots[1].rotation.x = -0.35 + Math.sin(s * 0.7) * 0.02;
+  pivots[2].rotation.z = 0.48;
+  pivots[2].rotation.x = 0.2 + Math.sin(s * 0.7 + 0.5) * 0.015;
+  pivots[3].rotation.x = -0.35 + Math.sin(s * 0.7 + 0.5) * 0.02;
+  pivots[4].rotation.x = Math.sin(s * 0.7) * 0.03;
+  pivots[5].rotation.x = Math.sin(s * 0.7 + 1) * 0.03;
+  bot.rotation.y = yaw;
+  if (id !== shown) paint();
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
