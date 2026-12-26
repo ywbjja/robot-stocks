@@ -26,9 +26,10 @@
   @media (min-width: 800px) { aside { border-top: 0; border-left: 1px solid #2c343f; } }
   .chips { display: flex; gap: 8px; overflow: auto; padding: 8px 12px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
+  @media (min-width: 800px) { .chips { flex-wrap: wrap; overflow: visible; } }
   button { font: inherit; color: inherit; background: #12161c; border: 0; border-radius: 999px; padding: 0 12px; min-height: 44px; cursor: pointer; flex: none; }
   button.on { background: #c4a574; color: #12161c; }
-  .list { overflow: auto; padding: 0 16px max(20px, env(safe-area-inset-bottom)); flex: 1; overscroll-behavior: contain; }
+  .list { overflow-y: auto; padding: 0 16px max(20px, env(safe-area-inset-bottom)); flex: 1; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; scrollbar-color: #5c6774 transparent; }
   .where { color: #9aa3af; font-size: 12px; margin: 0; }
   .blurb { color: #9aa3af; font-size: 14px; line-height: 1.5; }
   li { list-style: none; border: 1px solid #2c343f; background: #12161c; border-radius: 12px; padding: 12px; margin: 0 0 8px; }
@@ -46,7 +47,7 @@
     <div class="cap">
       <p>参考外形，不是官方模型</p>
       <h1>白壳黑头的人形，对着你的自选</h1>
-      <p>按已经公开的白壳、黑头、前臂执行器来画。第四代只宣布在德州增产，没有公开新外形。</p>
+      <p>按已经公开的白壳、黑头、前臂执行器来画。第四代只宣布在德州增产，滚轮或拖动可以转。</p>
     </div>
   </section>
   <aside>
@@ -220,6 +221,15 @@ const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let drag = false, moved = false, px = 0, yaw = 0.55;
 renderer.domElement.addEventListener("pointerdown", (ev) => { drag = true; moved = false; px = ev.clientX; });
+renderer.domElement.addEventListener("wheel", (ev) => { yaw += ev.deltaY * 0.002; ev.preventDefault(); }, { passive: false });
+document.querySelectorAll(".chips").forEach((row) => {
+  row.addEventListener("wheel", (ev) => {
+    if (row.scrollWidth <= row.clientWidth + 8) return;
+    if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+    row.scrollLeft += ev.deltaY;
+    ev.preventDefault();
+  }, { passive: false });
+});
 window.addEventListener("pointermove", (ev) => {
   if (!drag) return;
   const dx = ev.clientX - px;
