@@ -7,12 +7,12 @@
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; min-height: 100%; }
   body { font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; background: #12161c; color: #e7ebf0; }
-  main { display: flex; flex-direction: column; height: 100dvh; }
-  @media (min-width: 800px) { main { display: grid; grid-template-columns: 1fr 22rem; } }
-  #view { position: relative; height: 42dvh; flex: none; }
-  @media (min-width: 800px) { #view { height: auto; min-height: 0; } }
+  main { display: block; }
+  @media (min-width: 800px) { main { display: grid; grid-template-columns: 1fr 22rem; align-items: start; } }
+  #view { position: relative; height: 46dvh; }
+  @media (min-width: 800px) { #view { position: sticky; top: 0; height: 100dvh; } }
   #view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
   .hint { position: absolute; left: 12px; top: 12px; margin: 0; color: #9aa3af; font-size: 12px; pointer-events: none; }
   .cap { display: none; }
@@ -22,14 +22,14 @@
   }
   .cap p { margin: 4px 0 0; color: #9aa3af; font-size: 14px; line-height: 1.45; }
   h1 { font-size: 20px; margin: 4px 0 0; }
-  aside { border-top: 1px solid #2c343f; background: #1b2129; display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  aside { border-top: 1px solid #2c343f; background: #1b2129; }
   @media (min-width: 800px) { aside { border-top: 0; border-left: 1px solid #2c343f; } }
-  .chips { display: flex; gap: 8px; overflow: auto; padding: 8px 12px; scrollbar-width: none; }
+  .chips { display: flex; gap: 8px; overflow: auto; padding: 8px 12px; scrollbar-width: none; position: sticky; top: 0; z-index: 2; background: #1b2129; }
   .chips::-webkit-scrollbar { display: none; }
   @media (min-width: 800px) { .chips { flex-wrap: wrap; overflow: visible; } }
   button { font: inherit; color: inherit; background: #12161c; border: 0; border-radius: 999px; padding: 0 12px; min-height: 44px; cursor: pointer; flex: none; }
   button.on { background: #c4a574; color: #12161c; }
-  .list { overflow-y: auto; padding: 0 16px max(20px, env(safe-area-inset-bottom)); flex: 1; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; scrollbar-color: #5c6774 transparent; }
+  .list { padding: 0 16px max(24px, env(safe-area-inset-bottom)); }
   .where { color: #9aa3af; font-size: 12px; margin: 0; }
   .blurb { color: #9aa3af; font-size: 14px; line-height: 1.5; }
   li { list-style: none; border: 1px solid #2c343f; background: #12161c; border-radius: 12px; padding: 12px; margin: 0 0 8px; }
@@ -47,7 +47,7 @@
     <div class="cap">
       <p>参考外形，不是官方模型</p>
       <h1>白壳黑头的人形，对着你的自选</h1>
-      <p>按已经公开的白壳、黑头、前臂执行器来画。第四代只宣布在德州增产，滚轮或拖动可以转。</p>
+      <p>按已经公开的白壳、黑头、前臂执行器来画。拖动可以转。名单用鼠标滚轮往下翻。</p>
     </div>
   </section>
   <aside>
@@ -82,6 +82,7 @@ function render() {
     + part.stocks.map(s => `<li><div class="row"><strong>${s.name}</strong><span>${s.mcap}亿</span></div><p class="muted">${s.role}</p><p class="meta">${s.code} · 市盈 ${s.pe||"—"}</p></li>`).join("")
     + `</ul><p class="note">市值单位亿元，取 2026-12-25 附近收盘。市盈是行情源动态市盈。不构成投资建议。</p>`;
   list.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { id = b.dataset.id; render(); });
+  window.scrollTo(0, 0);
 }
 render();
 
@@ -221,15 +222,6 @@ const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let drag = false, moved = false, px = 0, yaw = 0.55;
 renderer.domElement.addEventListener("pointerdown", (ev) => { drag = true; moved = false; px = ev.clientX; });
-renderer.domElement.addEventListener("wheel", (ev) => { yaw += ev.deltaY * 0.002; ev.preventDefault(); }, { passive: false });
-document.querySelectorAll(".chips").forEach((row) => {
-  row.addEventListener("wheel", (ev) => {
-    if (row.scrollWidth <= row.clientWidth + 8) return;
-    if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
-    row.scrollLeft += ev.deltaY;
-    ev.preventDefault();
-  }, { passive: false });
-});
 window.addEventListener("pointermove", (ev) => {
   if (!drag) return;
   const dx = ev.clientX - px;
